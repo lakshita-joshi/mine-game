@@ -28,7 +28,7 @@ export async function listTables(req, res) {
     const tables = await Table.find({ status: { $in: ["waiting", "betting", "finished"] } })
       .sort({ createdAt: -1 })
       .limit(50)
-      .select("tableName minStake maxSeats status seats createdAt");
+      .select("tableName minStake maxSeats status seats.leftTable createdAt");
 
     const withCounts = tables.map((t) => ({
       _id: t._id,
@@ -53,7 +53,7 @@ export async function getTable(req, res) {
     }
 
     const table = await Table.findById(req.params.id).select(
-      "tableName minStake maxSeats status seats pot currentTurnSeatIndex roundNumber turnEndsAt sideShow variant nextVariant variantChoice jokerCard"
+      "tableName minStake maxSeats status pot currentTurnSeatIndex roundNumber turnEndsAt sideShow variant nextVariant variantChoice jokerCard seats.user seats.username seats.seatIndex seats.isPlaying seats.hasSeenHand seats.leftTable seats.sittingOut seats.waitingNextRound seats.currentStake"
     );
     if (!table) return res.status(404).json({ error: "Table not found" });
     return res.json({ table });
