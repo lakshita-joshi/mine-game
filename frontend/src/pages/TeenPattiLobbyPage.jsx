@@ -8,19 +8,20 @@ import { tableApi } from "../api/minesApi.js";
 
 export default function TeenPattiLobbyPage() {
   const navigate = useNavigate();
-  const [tables,     setTables]     = useState([]);
-  const [loading,    setLoading]    = useState(true);
-  const [error,      setError]      = useState("");
+  const [tables, setTables] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
   const [showCreate, setShowCreate] = useState(false);
-  const [tableName,  setTableName]  = useState("");
-  const [minStake,   setMinStake]   = useState(10);
-  const [creating,   setCreating]   = useState(false);
+  const [tableName, setTableName] = useState("");
+  const [minStake, setMinStake] = useState(10);
+  const [creating, setCreating] = useState(false);
 
   const load = useCallback(async () => {
     setLoading(true);
     try {
       const res = await tableApi.list();
       setTables(res.tables);
+      setError("");
     } catch (err) {
       setError(err.message || "Failed to load tables");
     } finally {
@@ -37,6 +38,7 @@ export default function TeenPattiLobbyPage() {
   async function handleCreate(e) {
     e.preventDefault();
     setCreating(true);
+    setError("");
     try {
       const res = await tableApi.create({ tableName, minStake: Number(minStake), maxSeats: 6 });
       navigate(`/games/teenpatti/${res.table._id}`);
@@ -48,12 +50,12 @@ export default function TeenPattiLobbyPage() {
   }
 
   return (
-    <div className="min-h-screen w-full bg-void pb-20 sm:pb-0">
+    <div className="min-h-screen w-full overflow-x-hidden bg-void pb-20 sm:pb-0">
       <NavBar />
 
       <main className="mx-auto max-w-2xl px-4 py-6 sm:px-6">
         {/* Header */}
-        <div className="mb-5 flex items-center justify-between">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="font-display text-2xl font-bold text-chalk">🃏 Teen Patti</h1>
             <p className="mt-0.5 font-mono text-xs text-fog">Join a live table or create your own</p>
@@ -83,14 +85,14 @@ export default function TeenPattiLobbyPage() {
           >
             <h2 className="mb-4 font-display text-base font-semibold text-chalk">Create Table</h2>
             <div className="flex flex-wrap items-end gap-3">
-              <label className="flex flex-col gap-1.5">
+              <label className="flex w-full flex-col gap-1.5 sm:w-auto sm:flex-1">
                 <span className="font-mono text-xs uppercase tracking-wider text-fog">Table name</span>
                 <input
                   value={tableName}
                   onChange={(e) => setTableName(e.target.value)}
                   required
                   placeholder="My table"
-                  className="rounded-xl border border-rim bg-base px-3 py-2.5 font-mono text-sm text-chalk outline-none transition-colors focus-visible:border-gold/60"
+                  className="w-full rounded-xl border border-rim bg-base px-3 py-2.5 font-mono text-sm text-chalk outline-none transition-colors focus-visible:border-gold/60"
                 />
               </label>
               <label className="flex flex-col gap-1.5">
@@ -145,16 +147,25 @@ export default function TeenPattiLobbyPage() {
               <button
                 key={t._id}
                 onClick={() => navigate(`/games/teenpatti/${t._id}`)}
-                className="group flex items-center justify-between rounded-2xl border border-rim bg-elevated p-4 text-left transition-all hover:border-gold/30 hover:-translate-y-0.5 hover:shadow-[0_0_16px_rgba(245,200,66,0.07)]"
+                className="group flex items-center justify-between gap-3 rounded-2xl border border-rim bg-elevated p-4 text-left transition-all hover:border-gold/30 hover:-translate-y-0.5 hover:shadow-[0_0_16px_rgba(245,200,66,0.07)]"
               >
-                <div>
-                  <p className="font-display text-sm font-semibold text-chalk">{t.tableName}</p>
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="truncate font-display text-sm font-semibold text-chalk">
+                      {t.tableName}
+                    </p>
+                    {t.status === "betting" && (
+                      <span className="rounded-full border border-gold/30 bg-gold/10 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-gold">
+                        In progress
+                      </span>
+                    )}
+                  </div>
                   <p className="mt-0.5 flex items-center gap-1.5 font-mono text-xs text-fog">
                     <Users size={11} />
                     {t.seatedCount}/{t.maxSeats} seated · min {t.minStake} coins
                   </p>
                 </div>
-                <span className="flex items-center gap-1 font-mono text-xs text-gold transition-colors group-hover:text-gold-deep">
+                <span className="flex shrink-0 items-center gap-1 font-mono text-xs text-gold transition-colors group-hover:text-gold-deep">
                   Join <ChevronRight size={13} />
                 </span>
               </button>

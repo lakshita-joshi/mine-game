@@ -37,6 +37,14 @@ describe("evaluateHand", () => {
     const hand = evaluateHand([card("2", "S"), card("7", "H"), card("K", "D")]);
     expect(hand.category).toBe(HAND_RANKS.HIGH_CARD);
   });
+
+  test("throws on empty, wrong-count, or invalid card inputs", () => {
+    expect(() => evaluateHand([])).toThrow();
+    expect(() => evaluateHand(null)).toThrow();
+    expect(() => evaluateHand([card("A", "S"), card("K", "H")])).toThrow();
+    expect(() => evaluateHand([card("1", "S"), card("K", "H"), card("Q", "D")])).toThrow();
+    expect(() => evaluateHand([card("A", "X"), card("K", "H"), card("Q", "D")])).toThrow();
+  });
 });
 
 describe("compareHands", () => {

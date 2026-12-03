@@ -1,4 +1,4 @@
-import { rankValue } from "./cards.js";
+import { rankValue, SUITS, RANKS } from "./cards.js";
 
 // Higher number = better hand category
 export const HAND_RANKS = {
@@ -15,7 +15,16 @@ export const HAND_RANKS = {
  * where tiebreakers is a sorted array of rank values used to
  * break ties between two hands of the same category.
  */
-export function evaluateHand(cards) {
+export function evaluateHand(cards, expectedCount = 3) {
+  if (!Array.isArray(cards) || cards.length !== expectedCount) {
+    throw new Error(`Expected ${expectedCount} valid cards`);
+  }
+  for (const card of cards) {
+    if (!card || typeof card !== "object" || !RANKS.includes(card.rank) || !SUITS.includes(card.suit)) {
+      throw new Error("Invalid card in hand");
+    }
+  }
+
   const values = cards.map((c) => rankValue(c.rank)).sort((a, b) => b - a);
   const suits = cards.map((c) => c.suit);
   const isSameSuit = suits.every((s) => s === suits[0]);

@@ -1,5 +1,5 @@
 import { Router } from "express";
-import { requireAuth } from "../middleware/requireAuth.js";
+import { requireAuth } from "../middleware/auth.js";
 import { createTable, listTables, getTable } from "../controllers/tableController.js";
 
 const router = Router();

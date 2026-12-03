@@ -40,7 +40,7 @@ export default function WalletPage() {
                   <Skeleton className="h-2.5 w-1/3" rounded="rounded-md" />
                 </div>
                 <Skeleton className="h-4 w-16" rounded="rounded-md" />
-              </div>
+              </div> 
             ))}
           </div>
         </div>

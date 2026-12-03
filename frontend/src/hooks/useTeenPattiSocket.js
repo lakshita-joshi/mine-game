@@ -6,18 +6,18 @@ const SOCKET_URL = import.meta.env.VITE_API_URL || "http://localhost:5000";
 export function useTeenPattiSocket(tableId, setCoins) {
   const socketRef = useRef(null);
   const setCoinsRef = useRef(setCoins);
-  const pendingTimerRef = useRef(null);
   const [connected, setConnected] = useState(false);
-  const [table, setTable] = useState(null); // public view: seats, pot, turn, status
+  const [table, setTable] = useState(null);
   const [myHand, setMyHand] = useState(null);
   const [showdownResult, setShowdownResult] = useState(null);
-  const [roundResult, setRoundResult] = useState(null); // fold wins: { winnerId, amount }
+  const [roundResult, setRoundResult] = useState(null);
   const [error, setError] = useState("");
-  const [sideShowIncoming, setSideShowIncoming] = useState(null); // I'm the target: { requesterId }
-  const [sideShowPending, setSideShowPending] = useState(false); // I'm the requester, waiting
-  const [sideShowOutcome, setSideShowOutcome] = useState(null); // { accepted, loserId }
+  const [sideShowIncoming, setSideShowIncoming] = useState(null);
+  const [sideShowOutcome, setSideShowOutcome] = useState(null);
+  const [sideShowHands, setSideShowHands] = useState(null);
+  const [variantOffer, setVariantOffer] = useState(null);
+  const [variantNotice, setVariantNotice] = useState(null);
 
-  // Keep the latest setCoins without re-creating the socket
   useEffect(() => {
     setCoinsRef.current = setCoins;
   }, [setCoins]);
@@ -25,11 +25,6 @@ export function useTeenPattiSocket(tableId, setCoins) {
   useEffect(() => {
     const socket = io(SOCKET_URL, { withCredentials: true });
     socketRef.current = socket;
-
-    const clearPending = () => {
-      clearTimeout(pendingTimerRef.current);
-      setSideShowPending(false);
-    };
 
     socket.on("connect", () => {
       setConnected(true);
@@ -39,41 +34,74 @@ export function useTeenPattiSocket(tableId, setCoins) {
     socket.on("disconnect", () => setConnected(false));
     socket.on("connect_error", (err) => setError(`Connection failed: ${err.message}`));
 
-    socket.on("teenpatti:seats", setTable);
-    socket.on("teenpatti:update", setTable);
+    socket.on("teenpatti:seats", (nextTable) => {
+      setError("");
+      setTable(nextTable);
+    });
+    socket.on("teenpatti:update", (nextTable) => {
+      setError("");
+      setTable(nextTable);
+      if (!nextTable?.sideShow) {
+        setSideShowIncoming(null);
+      }
+      if (!nextTable?.variantChoice) {
+        setVariantOffer(null);
+      }
+    });
     socket.on("teenpatti:round-started", (data) => {
+      setError("");
       setTable((prev) => ({ ...prev, ...data }));
       setMyHand(null);
       setShowdownResult(null);
       setRoundResult(null);
       setSideShowIncoming(null);
       setSideShowOutcome(null);
-      clearPending();
+      setSideShowHands(null);
+      setVariantOffer(null);
+      setVariantNotice(null);
     });
-    socket.on("teenpatti:private-hand", ({ hand }) => setMyHand(hand));
-    socket.on("teenpatti:showdown-result", setShowdownResult);
-    socket.on("teenpatti:round-result", setRoundResult);
-    socket.on("teenpatti:error", ({ error }) => {
-      setError(error);
-      clearPending();
+    socket.on("teenpatti:private-hand", ({ hand }) => {
+      setError("");
+      setMyHand(hand);
     });
-    socket.on("teenpatti:sideshow-incoming", ({ requesterId }) =>
-      setSideShowIncoming({ requesterId })
-    );
+    socket.on("teenpatti:showdown-result", (res) => {
+      setError("");
+      setShowdownResult(res);
+    });
+    socket.on("teenpatti:round-result", (res) => {
+      setError("");
+      setRoundResult(res);
+    });
+    socket.on("teenpatti:error", ({ error: msg }) => {
+      setError(msg || "Action failed");
+    });
+    socket.on("teenpatti:sideshow-incoming", (payload) => {
+      setSideShowIncoming(payload);
+    });
+    socket.on("teenpatti:sideshow-hands", (handsPayload) => {
+      setSideShowHands(handsPayload);
+    });
     socket.on("teenpatti:sideshow-result", (res) => {
+      setError("");
       setSideShowIncoming(null);
-      clearPending();
       setSideShowOutcome(res);
     });
+    socket.on("teenpatti:variant-offer", (offer) => {
+      setVariantOffer(offer);
+      setVariantNotice(null);
+    });
+    socket.on("teenpatti:variant-chosen", (chosen) => {
+      setError("");
+      setVariantOffer(null);
+      setVariantNotice(chosen);
+    });
 
-    // Server emits { balance } to the player after deductStake / creditPayout
     socket.on("teenpatti:balance", ({ balance }) => {
       if (typeof balance === "number") setCoinsRef.current?.(balance);
     });
 
     return () => {
-      clearTimeout(pendingTimerRef.current);
-      socket.emit("teenpatti:leave", { tableId });
+      // Disconnect only (do not emit teenpatti:leave) so page refresh uses the 30s reconnect window
       socket.disconnect();
     };
   }, [tableId]);
@@ -83,16 +111,16 @@ export function useTeenPattiSocket(tableId, setCoins) {
     socketRef.current?.emit("teenpatti:start", { tableId });
   }, [tableId]);
 
-  // action: "bet" (Chaal) or "fold"
   const bet = useCallback(
-    (action, seesHand = false) => {
+    (action) => {
       setError("");
-      socketRef.current?.emit("teenpatti:bet", { tableId, action, seesHand });
+      socketRef.current?.emit("teenpatti:bet", { tableId, action });
     },
     [tableId]
   );
 
   const seeHand = useCallback(() => {
+    setError("");
     socketRef.current?.emit("teenpatti:see-hand", { tableId });
   }, [tableId]);
 
@@ -104,17 +132,23 @@ export function useTeenPattiSocket(tableId, setCoins) {
   const requestSideShow = useCallback(() => {
     setError("");
     setSideShowOutcome(null);
-    setSideShowPending(true);
-    // Never stay stuck on "waiting" if the other player never answers
-    clearTimeout(pendingTimerRef.current);
-    pendingTimerRef.current = setTimeout(() => setSideShowPending(false), 30000);
+    setSideShowHands(null);
     socketRef.current?.emit("teenpatti:sideshow-request", { tableId });
   }, [tableId]);
 
   const respondToSideShow = useCallback(
-    (requesterId, accepted) => {
-      socketRef.current?.emit("teenpatti:sideshow-respond", { tableId, requesterId, accepted });
+    (accepted) => {
+      setError("");
+      socketRef.current?.emit("teenpatti:sideshow-respond", { tableId, accepted });
       setSideShowIncoming(null);
+    },
+    [tableId]
+  );
+
+  const chooseVariant = useCallback(
+    (variantId) => {
+      setError("");
+      socketRef.current?.emit("teenpatti:choose-variant", { tableId, variantId });
     },
     [tableId]
   );
@@ -131,14 +165,17 @@ export function useTeenPattiSocket(tableId, setCoins) {
     roundResult,
     error,
     sideShowIncoming,
-    sideShowPending,
     sideShowOutcome,
+    sideShowHands,
+    variantOffer,
+    variantNotice,
     startRound,
     bet,
     seeHand,
     requestShowdown,
     requestSideShow,
     respondToSideShow,
+    chooseVariant,
     leaveTable,
   };
 }
