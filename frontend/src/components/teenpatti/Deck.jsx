@@ -27,6 +27,7 @@ export default function Deck({
   const [scope, animate] = useAnimate();
   const shouldReduceMotion = useReducedMotion();
   const lastShuffleKeyRef = useRef(shuffleKey);
+  const cardRefs = useRef([]);
 
   const dims =
     size === "sm"
@@ -60,11 +61,13 @@ export default function Deck({
         // 1. Split the stack into two halves & spread with 3D tilt (~240ms)
         const splitAnims = [];
         for (let i = 0; i < LAYER_COUNT; i++) {
+          const el = cardRefs.current[i];
+          if (!el) continue;
           const isLeft = i < LEFT_COUNT;
           const posInHalf = isLeft ? i : i - LEFT_COUNT;
           splitAnims.push(
             animate(
-              `[data-deck-card="${i}"]`,
+              el,
               {
                 x: isLeft ? -32 - posInHalf * 1.5 : 32 + posInHalf * 1.5,
                 y: -5 - posInHalf * 1.2,
@@ -86,9 +89,11 @@ export default function Deck({
         if (cancelled) return;
 
         // 2. Riffle bridge & interleave (~440ms)
-        const bridgeAnims = INTERLEAVE_ORDER.map((cardIdx, orderIdx) =>
-          animate(
-            `[data-deck-card="${cardIdx}"]`,
+        const bridgeAnims = INTERLEAVE_ORDER.map((cardIdx, orderIdx) => {
+          const el = cardRefs.current[cardIdx];
+          if (!el) return Promise.resolve();
+          return animate(
+            el,
             {
               x: orderIdx % 2 === 0 ? -3 : 3,
               y: -16 - orderIdx * 1.6,
@@ -103,16 +108,18 @@ export default function Deck({
               damping: 22,
               delay: orderIdx * 0.028,
             }
-          )
-        );
+          );
+        });
         await Promise.all(bridgeAnims);
         if (cancelled) return;
 
         // 3. Square up back to stacked resting offsets (~340ms)
         const squareAnims = [];
         for (let i = 0; i < LAYER_COUNT; i++) {
+          const el = cardRefs.current[i];
+          if (!el) continue;
           squareAnims.push(
-            animate(`[data-deck-card="${i}"]`, getRestTransform(i), {
+            animate(el, getRestTransform(i), {
               type: "spring",
               stiffness: 400,
               damping: 26,
@@ -154,6 +161,9 @@ export default function Deck({
         return (
           <div
             key={i}
+            ref={(el) => {
+              cardRefs.current[i] = el;
+            }}
             data-deck-card={i}
             style={{
               zIndex: i + 1,

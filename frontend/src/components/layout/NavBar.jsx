@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { Crown, Coins, LogOut, ShieldCheck, Menu, X } from "lucide-react";
 import { useAuth } from "../../context/AuthContext.jsx";
+import PotCounter from "../teenpatti/PotCounter.jsx";
 
 const NAV_LINKS = [
   { to: "/dashboard",   label: "Home" },
@@ -9,7 +10,7 @@ const NAV_LINKS = [
   { to: "/leaderboard", label: "Leaderboard" },
 ];
 
-export default function NavBar({ backLink }) {
+export default function NavBar({ backLink, animateBalance = false }) {
   const { user, logout } = useAuth();
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -56,9 +57,16 @@ export default function NavBar({ backLink }) {
           {/* Balance pill */}
           <div className="hidden items-center gap-2 rounded-full border border-gold/25 bg-gold/5 px-4 py-1.5 sm:flex">
             <Coins size={14} className="text-gold" />
-            <span className="font-mono text-sm font-semibold text-gold">
-              {(user?.coins ?? 0).toLocaleString()}
-            </span>
+            {animateBalance ? (
+              <PotCounter
+                value={user?.coins ?? 0}
+                className="font-mono text-sm font-semibold text-gold"
+              />
+            ) : (
+              <span className="font-mono text-sm font-semibold text-gold">
+                {(user?.coins ?? 0).toLocaleString()}
+              </span>
+            )}
           </div>
 
           {/* Admin link */}
@@ -108,9 +116,16 @@ export default function NavBar({ backLink }) {
           {/* Mobile balance */}
           <div className="mb-3 flex items-center gap-2 rounded-xl border border-gold/25 bg-gold/5 px-4 py-2.5">
             <Coins size={14} className="text-gold" />
-            <span className="font-mono text-sm font-semibold text-gold">
-              {(user?.coins ?? 0).toLocaleString()}
-            </span>
+            {animateBalance ? (
+              <PotCounter
+                value={user?.coins ?? 0}
+                className="font-mono text-sm font-semibold text-gold"
+              />
+            ) : (
+              <span className="font-mono text-sm font-semibold text-gold">
+                {(user?.coins ?? 0).toLocaleString()}
+              </span>
+            )}
           </div>
 
           <nav className="flex flex-col gap-1">

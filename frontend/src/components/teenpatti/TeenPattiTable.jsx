@@ -183,6 +183,7 @@ export default function TeenPattiTable({
   userId,
   betting,
   pendingSideShow,
+  winnerId = null,
   cardsPerPlayer,
   dealSequence,
   shuffleKey,
@@ -200,6 +201,7 @@ export default function TeenPattiTable({
     const isMe = String(s.user) === String(userId);
     const isTurn =
       table?.currentTurnSeatIndex === s.seatIndex && betting && !pendingSideShow;
+    const isWinner = Boolean(!betting && winnerId && String(s.user) === String(winnerId));
     const isSideShowInvolved = Boolean(
       pendingSideShow &&
         (String(pendingSideShow.requester) === String(s.user) ||
@@ -217,6 +219,7 @@ export default function TeenPattiTable({
       ...s,
       isMe,
       isTurn,
+      isWinner,
       isSideShowInvolved,
       showMiniCards,
       displayName: isMe ? "You" : s.username || "Player",
@@ -321,9 +324,25 @@ export default function TeenPattiTable({
                 )}
                 <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
                   {seat.isTurn && <TurnRing turnEndsAt={table?.turnEndsAt} size={40} />}
+                  {seat.isWinner && (
+                    <motion.div
+                      aria-hidden="true"
+                      animate={
+                        shouldReduceMotion
+                          ? { opacity: 0.9 }
+                          : { opacity: [0.55, 1, 0.55], scale: [1, 1.1, 1] }
+                      }
+                      transition={
+                        shouldReduceMotion
+                          ? { duration: 0.1 }
+                          : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }
+                      }
+                      className="pointer-events-none absolute inset-0.5 rounded-full ring-2 ring-gold shadow-[0_0_16px_rgba(245,200,66,0.7)]"
+                    />
+                  )}
                   <div
                     className={`flex h-7 w-7 items-center justify-center rounded-full font-display text-xs font-bold ${
-                      seat.isMe ? "bg-gold text-void" : "bg-raised text-silver"
+                      seat.isMe || seat.isWinner ? "bg-gold text-void" : "bg-raised text-silver"
                     }`}
                   >
                     {(seat.username || seat.displayName).charAt(0).toUpperCase()}
@@ -458,12 +477,28 @@ export default function TeenPattiTable({
                 />
               )}
 
-              {/* Avatar + SVG circular turn countdown ring */}
+              {/* Avatar + SVG circular turn countdown ring + winner halo */}
               <div className="relative flex h-10 w-10 shrink-0 items-center justify-center">
                 {seat.isTurn && <TurnRing turnEndsAt={table?.turnEndsAt} size={40} />}
+                {seat.isWinner && (
+                  <motion.div
+                    aria-hidden="true"
+                    animate={
+                      shouldReduceMotion
+                        ? { opacity: 0.9 }
+                        : { opacity: [0.55, 1, 0.55], scale: [1, 1.12, 1] }
+                    }
+                    transition={
+                      shouldReduceMotion
+                        ? { duration: 0.1 }
+                        : { duration: 1.4, repeat: Infinity, ease: "easeInOut" }
+                    }
+                    className="pointer-events-none absolute inset-0.5 rounded-full ring-2 ring-gold shadow-[0_0_16px_rgba(245,200,66,0.75)]"
+                  />
+                )}
                 <div
                   className={`flex h-7 w-7 items-center justify-center rounded-full font-display text-xs font-bold ${
-                    seat.isMe ? "bg-gold text-void" : "bg-raised text-silver"
+                    seat.isMe || seat.isWinner ? "bg-gold text-void" : "bg-raised text-silver"
                   }`}
                 >
                   {(seat.username || seat.displayName).charAt(0).toUpperCase()}

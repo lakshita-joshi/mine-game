@@ -30,6 +30,7 @@ export default function PlayingCard({
   size = "md",
   isWild = false,
   highlighted = false,
+  goldGlow = false,
   dimmed = false,
   revealDelay = 0,
   interactive = false,
@@ -88,6 +89,8 @@ export default function PlayingCard({
               ? "border-win ring-2 ring-win shadow-[0_0_14px_rgba(34,197,94,0.45)]"
               : isWild
               ? "border-info ring-1 ring-info shadow-[0_0_14px_rgba(56,189,248,0.35)]"
+              : goldGlow
+              ? "border-gold ring-2 ring-gold shadow-[0_0_20px_rgba(245,200,66,0.55)]"
               : "border-gold shadow-[0_0_14px_rgba(245,200,66,0.3)]",
           ].join(" ")}
         >
