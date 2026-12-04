@@ -4,6 +4,7 @@ import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
 import { Eye, Flag, Trophy, LogOut, Clock, Volume2, VolumeX } from "lucide-react";
 import NavBar from "../components/layout/NavBar.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
+import GameIcon from "../components/ui/GameIcon.jsx";
 import PlayingCard from "../components/teenpatti/PlayingCard.jsx";
 import DealOverlay from "../components/teenpatti/DealOverlay.jsx";
 import PotCounter from "../components/teenpatti/PotCounter.jsx";
@@ -677,34 +678,38 @@ export default function TeenPattiTablePage() {
       return;
     }
 
-    const winnerSeat = seats.find((s) => String(s.user) === String(activeWinnerId));
-    const potRect = potRef.current?.getBoundingClientRect();
-    const winRect = winnerSeat
-      ? seatRefs.current[winnerSeat.seatIndex]?.getBoundingClientRect()
-      : null;
+    const winRafId = requestAnimationFrame(() => {
+      const winnerSeat = seats.find((s) => String(s.user) === String(activeWinnerId));
+      const potRect = potRef.current?.getBoundingClientRect();
+      const winRect = winnerSeat
+        ? seatRefs.current[winnerSeat.seatIndex]?.getBoundingClientRect()
+        : null;
 
-    if (!potRect && !winRect) return;
+      if (!potRect && !winRect) return;
 
-    const potCenter = potRect
-      ? { x: potRect.left + potRect.width / 2, y: potRect.top + potRect.height / 2 }
-      : null;
-    const winnerCenter = winRect
-      ? { x: winRect.left + winRect.width / 2, y: winRect.top + winRect.height / 2 }
-      : null;
+      const potCenter = potRect
+        ? { x: potRect.left + potRect.width / 2, y: potRect.top + potRect.height / 2 }
+        : null;
+      const winnerCenter = winRect
+        ? { x: winRect.left + winRect.width / 2, y: winRect.top + winRect.height / 2 }
+        : null;
 
-    setWinCelebration({
-      key: winKey,
-      potCenter,
-      winnerCenter,
-      baseDelaySec,
-      iWon,
-      particles: createCelebrationParticles(iWon),
+      setWinCelebration({
+        key: winKey,
+        potCenter,
+        winnerCenter,
+        baseDelaySec,
+        iWon,
+        particles: createCelebrationParticles(iWon),
+      });
+
+      if (winTimerRef.current) clearTimeout(winTimerRef.current);
+      winTimerRef.current = setTimeout(() => {
+        setWinCelebration(null);
+      }, Math.round((baseDelaySec + 1.8) * 1000));
     });
 
-    if (winTimerRef.current) clearTimeout(winTimerRef.current);
-    winTimerRef.current = setTimeout(() => {
-      setWinCelebration(null);
-    }, Math.round((baseDelaySec + 1.8) * 1000));
+    return () => cancelAnimationFrame(winRafId);
   }, [
     showdownResult,
     roundResult,
@@ -807,83 +812,7 @@ export default function TeenPattiTablePage() {
       {/* Winner pot chip stream and sparkle burst */}
       <WinCelebrationOverlay celebration={winCelebration} />
 
-      <main className="relative z-20 mx-auto max-w-5xl px-3 py-2 sm:px-6">
-        {/* Header: title, pot, sound mute toggle, leave */}
-        <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
-          <div className="min-w-0 flex-1">
-            <h1 className="truncate font-display text-base font-bold text-chalk">
-              🃏 {table?.tableName || "Table"}{" "}
-              <span className="font-mono text-gold">#{tableId?.slice(-6)}</span>
-            </h1>
-            <p className="font-mono text-[11px] text-fog">
-              {connected ? `${activeSeatedCount} players seated` : "Connecting…"}
-            </p>
-          </div>
-          <div className="flex shrink-0 items-center gap-2">
-            <div className="rounded-xl border border-gold/20 bg-gold/5 px-3 py-1 text-right">
-              <span className="block font-mono text-[10px] uppercase leading-none tracking-wider text-fog">
-                Pot
-              </span>
-              <PotCounter
-                value={table?.pot ?? 0}
-                bootKey={bootKey}
-                bootDelaySec={0.62}
-                className="font-mono text-base font-bold leading-tight text-gold sm:text-lg"
-              />
-            </div>
-            <button
-              type="button"
-              onClick={toggleSoundMute}
-              aria-label={soundMuted ? "Unmute table sounds" : "Mute table sounds"}
-              title={soundMuted ? "Unmute sounds" : "Mute sounds"}
-              className="relative z-30 flex h-9 w-9 items-center justify-center rounded-xl border border-rim bg-elevated text-silver transition-colors hover:border-gold/40 hover:text-gold"
-            >
-              {soundMuted ? <VolumeX size={15} /> : <Volume2 size={15} />}
-            </button>
-            <button
-              onClick={handleLeave}
-              className="relative z-30 flex items-center gap-1.5 rounded-xl border border-rim bg-elevated px-2.5 py-2 font-mono text-xs text-silver transition-colors hover:border-loss/30 hover:text-loss"
-            >
-              <LogOut size={13} />
-              Leave
-            </button>
-          </div>
-        </div>
-
-        {/* Active / Next Game Banner with smooth text swap */}
-        {displayVariant && (
-          <div className="mb-2 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-gold/20 bg-elevated px-3 py-1.5">
-            <div className="flex min-w-0 flex-1 items-baseline gap-x-2.5 overflow-hidden">
-              <span className="shrink-0 font-mono text-[10px] uppercase tracking-wider text-gold">
-                {isNextGameLabel ? "Next Game" : "Current Game"}
-              </span>
-              <AnimatePresence mode="wait">
-                <motion.div
-                  key={`${isNextGameLabel ? "next" : "cur"}-${displayVariant.id}`}
-                  ref={bannerTitleRef}
-                  initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
-                  transition={{ duration: 0.2 }}
-                  className="flex min-w-0 flex-wrap items-baseline gap-x-2"
-                >
-                  <span className="font-display text-sm font-bold text-chalk">
-                    {displayVariant.name}
-                  </span>
-                  {variantNotice && table?.status === "finished" && (
-                    <span className="font-mono text-[10px] text-fog">
-                      ({variantNotice.byDefault ? "default" : "picked by winner"})
-                    </span>
-                  )}
-                  <span className="truncate font-mono text-[11px] text-fog">
-                    — {displayVariant.description}
-                  </span>
-                </motion.div>
-              </AnimatePresence>
-            </div>
-          </div>
-        )}
-
+      <main className="relative z-20 mx-auto max-w-7xl px-3 py-2 sm:px-5">
         {/* Error */}
         {error && (
           <div className="mb-2 rounded-xl border border-loss/30 bg-loss/5 px-3 py-1.5">
@@ -891,76 +820,176 @@ export default function TeenPattiTablePage() {
           </div>
         )}
 
-        <div className="flex flex-col gap-2">
-          {/* Oval felt table (>=640px) or compact mobile table (<640px) */}
-          <TeenPattiTable
-            table={table}
-            seats={seats}
-            mySeatIndex={mySeatIndex}
-            userId={user?._id}
-            betting={betting}
-            pendingSideShow={pendingSideShow}
-            winnerId={settledWinnerId}
-            cardsPerPlayer={cardsPerPlayer}
-            dealSequence={dealSequence}
-            shuffleKey={shuffleKey}
-            bootKey={bootKey}
-            jokerAnim={jokerAnim}
-            deckRef={deckRef}
-            potRef={potRef}
-            seatRefs={seatRefs}
-            seatCardsRefs={seatCardsRefs}
-          />
-
-          {/* Fold-win result */}
-          {roundResult && !showdownResult && (
-            <motion.div
-              initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -6 }}
-              animate={{ opacity: 1, scale: 1, y: 0 }}
-              transition={{ duration: 0.24 }}
-              className="relative z-30 flex items-center justify-center gap-3 rounded-2xl border border-gold/30 bg-gold/5 px-4 py-2.5"
-            >
-              <Trophy size={20} className="shrink-0 text-gold" />
-              <div className="text-left">
-                <p className="font-display text-base font-bold text-gold">
-                  {iWonFoldRound
-                    ? "You won!"
-                    : `${findUsername(roundResult.winnerId, roundResult.winnerUsername)} won!`}
-                </p>
-                <p className="font-mono text-[11px] text-fog">
-                  {iWonFoldRound
-                    ? `Everyone else folded. You win ${roundResult.amount} coins.`
-                    : `Everyone else folded (${roundResult.amount} coins).`}
-                </p>
+        <div className="flex flex-col gap-2 lg:flex-row lg:items-start lg:gap-4">
+          {/* Left Side: Table name, ID, game type, and table info */}
+          <aside className="flex w-full shrink-0 flex-col gap-2.5 rounded-2xl border border-rim bg-elevated p-3 lg:sticky lg:top-4 lg:w-[236px] xl:w-[256px]">
+            {/* Table name & ID */}
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <h1 className="flex items-center gap-1.5 font-display text-base font-bold text-chalk">
+                  <GameIcon game="teenpatti" size={16} className="shrink-0 text-gold" />
+                  <span className="truncate">{table?.tableName || "Table"}</span>
+                </h1>
+                <div className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 font-mono text-[11px] text-fog">
+                  <span className="font-semibold text-gold">#{tableId?.slice(-6)}</span>
+                  <span>·</span>
+                  <span>
+                    {connected
+                      ? `${activeSeatedCount}/${table?.maxSeats ?? 6} seated`
+                      : "Connecting…"}
+                  </span>
+                </div>
               </div>
-            </motion.div>
-          )}
+            </div>
 
-          {/* Showdown result */}
-          {showdownResult && (
-            <ShowdownPanel
-              showdownResult={showdownResult}
-              winnerId={showdownWinnerId}
-              iWon={iWonShowdown}
-              findUsername={findUsername}
+            {/* Game Type / Variant */}
+            {displayVariant && (
+              <div className="rounded-xl border border-gold/20 bg-void/40 p-2.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10px] uppercase tracking-wider text-gold">
+                    {isNextGameLabel ? "Next Game" : "Current Game"}
+                  </span>
+                  <span className="rounded bg-elevated px-1.5 py-0.5 font-mono text-[10px] text-fog">
+                    {cardsPerPlayer} cards
+                  </span>
+                </div>
+                <AnimatePresence mode="wait">
+                  <motion.div
+                    key={`${isNextGameLabel ? "next" : "cur"}-${displayVariant.id}`}
+                    ref={bannerTitleRef}
+                    initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: 6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, y: -6 }}
+                    transition={{ duration: 0.2 }}
+                    className="mt-1"
+                  >
+                    <p className="font-display text-sm font-bold text-chalk">
+                      {displayVariant.name}
+                    </p>
+                    {variantNotice && table?.status === "finished" && (
+                      <p className="font-mono text-[10px] text-gold/80">
+                        {variantNotice.byDefault ? "Default selection" : "Picked by winner"}
+                      </p>
+                    )}
+                    <p className="mt-0.5 font-mono text-[11px] leading-snug text-fog">
+                      {displayVariant.description}
+                    </p>
+                  </motion.div>
+                </AnimatePresence>
+              </div>
+            )}
+
+            {/* Table stats: Pot, Min Stake, Round */}
+            <div className="grid grid-cols-3 gap-1.5 lg:grid-cols-2">
+              <div className="rounded-xl border border-gold/20 bg-gold/5 px-2.5 py-1.5">
+                <span className="block font-mono text-[9px] uppercase tracking-wider text-fog">
+                  Pot
+                </span>
+                <PotCounter
+                  value={table?.pot ?? 0}
+                  bootKey={bootKey}
+                  bootDelaySec={0.62}
+                  className="font-mono text-sm font-bold leading-tight text-gold"
+                />
+              </div>
+              <div className="rounded-xl border border-rim bg-void/40 px-2.5 py-1.5">
+                <span className="block font-mono text-[9px] uppercase tracking-wider text-fog">
+                  Min Stake
+                </span>
+                <span className="font-mono text-sm font-bold leading-tight text-chalk">
+                  {table?.minStake ?? 10}
+                </span>
+              </div>
+              <div className="rounded-xl border border-rim bg-void/40 px-2.5 py-1.5 lg:col-span-2 lg:flex lg:items-center lg:justify-between">
+                <span className="block font-mono text-[9px] uppercase tracking-wider text-fog">
+                  Round
+                </span>
+                <span className="font-mono text-xs font-semibold text-silver">
+                  {table?.roundNumber ? `#${table.roundNumber}` : "Waiting"}
+                  {table?.status ? ` · ${table.status}` : ""}
+                </span>
+              </div>
+            </div>
+
+            {/* Sound & Leave controls */}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleSoundMute}
+                aria-label={soundMuted ? "Unmute table sounds" : "Mute table sounds"}
+                title={soundMuted ? "Unmute sounds" : "Mute sounds"}
+                className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-rim bg-void/50 px-2.5 py-1.5 font-mono text-xs text-silver transition-colors hover:border-gold/40 hover:text-gold"
+              >
+                {soundMuted ? <VolumeX size={16} /> : <Volume2 size={16} />}
+                <span>{soundMuted ? "Muted" : "Sound"}</span>
+              </button>
+              <button
+                onClick={handleLeave}
+                className="flex items-center justify-center gap-1.5 rounded-xl border border-rim bg-void/50 px-3 py-1.5 font-mono text-xs text-silver transition-colors hover:border-loss/30 hover:text-loss"
+              >
+                <LogOut size={16} />
+                Leave
+              </button>
+            </div>
+          </aside>
+
+          {/* Center: Felt table, Showdown/Results, Actions, Your Hand */}
+          <div className="mx-auto flex w-full max-w-4xl min-w-0 flex-1 flex-col gap-2">
+            {/* Oval felt table (>=640px) or compact mobile table (<640px) */}
+            <TeenPattiTable
+              table={table}
+              seats={seats}
+              mySeatIndex={mySeatIndex}
+              userId={user?._id}
+              betting={betting}
+              pendingSideShow={pendingSideShow}
+              winnerId={settledWinnerId}
+              cardsPerPlayer={cardsPerPlayer}
+              dealSequence={dealSequence}
+              shuffleKey={shuffleKey}
+              bootKey={bootKey}
+              jokerAnim={jokerAnim}
+              deckRef={deckRef}
+              potRef={potRef}
+              seatRefs={seatRefs}
+              seatCardsRefs={seatCardsRefs}
             />
-          )}
 
-          {/* Winner Game Picker */}
-          <AnimatePresence>
-            {activeVariantChoice && (
-              <VariantPicker
-                activeVariantChoice={activeVariantChoice}
-                isVariantChooser={isVariantChooser}
-                chooserName={chooserName}
-                variantsList={variantsList}
-                onChooseVariant={chooseVariant}
-                bannerTitleRef={bannerTitleRef}
+            {/* Fold-win result */}
+            {roundResult && !showdownResult && (
+              <motion.div
+                initial={shouldReduceMotion ? { opacity: 0 } : { opacity: 0, scale: 0.96, y: -6 }}
+                animate={{ opacity: 1, scale: 1, y: 0 }}
+                transition={{ duration: 0.24 }}
+                className="relative z-30 flex items-center justify-center gap-3 rounded-2xl border border-gold/30 bg-gold/5 px-4 py-2.5"
+              >
+                <Trophy size={20} className="shrink-0 text-gold" />
+                <div className="text-left">
+                  <p className="font-display text-base font-bold text-gold">
+                    {iWonFoldRound
+                      ? "You won!"
+                      : `${findUsername(roundResult.winnerId, roundResult.winnerUsername)} won!`}
+                  </p>
+                  <p className="font-mono text-[11px] text-fog">
+                    {iWonFoldRound
+                      ? `Everyone else folded. You win ${roundResult.amount} coins.`
+                      : `Everyone else folded (${roundResult.amount} coins).`}
+                  </p>
+                </div>
+              </motion.div>
+            )}
+
+            {/* Showdown result */}
+            {showdownResult && (
+              <ShowdownPanel
+                showdownResult={showdownResult}
+                winnerId={showdownWinnerId}
+                iWon={iWonShowdown}
+                findUsername={findUsername}
               />
             )}
-          </AnimatePresence>
 
-          {/* Actions */}
+            {/* Actions */}
           <div className="relative z-30 rounded-2xl border border-rim bg-elevated px-3 py-2">
             {canStart && (
               <ActionButton
@@ -1073,7 +1102,7 @@ export default function TeenPattiTablePage() {
               <p className="font-mono text-xs text-fog">
                 {activeVariantChoice
                   ? isVariantChooser
-                    ? "Pick the next game above before starting."
+                    ? "Pick the next game before starting."
                     : `Waiting for ${chooserName} to pick the next game…`
                   : activeSeatedCount < 2
                   ? "Waiting for more players to join…"
@@ -1255,6 +1284,23 @@ export default function TeenPattiTablePage() {
               </div>
             </div>
           </div>
+          </div>
+
+          {/* Winner Game Picker — right side panel on desktop */}
+          <AnimatePresence>
+            {activeVariantChoice && (
+              <aside className="w-full shrink-0 lg:sticky lg:top-4 lg:w-[340px] xl:w-[370px]">
+                <VariantPicker
+                  activeVariantChoice={activeVariantChoice}
+                  isVariantChooser={isVariantChooser}
+                  chooserName={chooserName}
+                  variantsList={variantsList}
+                  onChooseVariant={chooseVariant}
+                  bannerTitleRef={bannerTitleRef}
+                />
+              </aside>
+            )}
+          </AnimatePresence>
         </div>
       </main>
 

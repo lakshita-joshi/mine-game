@@ -1,4 +1,5 @@
 import React, { createContext, useContext, useState, useCallback } from "react";
+import { CheckCircle2, AlertTriangle, Info } from "lucide-react";
 
 const ToastContext = createContext(null);
 
@@ -46,7 +47,13 @@ function ToastItem({ toast, onRemove }) {
     info:    "border-gold/20 bg-gold/5 text-chalk",
     warning: "border-gold/40 bg-gold/10 text-gold",
   };
-  const ICONS = { success: "✓", error: "✕", info: "ℹ", warning: "⚠" };
+  const ICONS = {
+    success: CheckCircle2,
+    error: AlertTriangle,
+    info: Info,
+    warning: AlertTriangle,
+  };
+  const Icon = ICONS[toast.type] || Info;
 
   return (
     <div
@@ -54,7 +61,7 @@ function ToastItem({ toast, onRemove }) {
         STYLES[toast.type] || STYLES.info
       }`}
     >
-      <span className="text-base">{ICONS[toast.type]}</span>
+      <Icon size={16} strokeWidth={1.75} className="shrink-0" aria-hidden="true" />
       <span className="flex-1 font-mono text-sm">{toast.message}</span>
       <button
         onClick={() => onRemove(toast.id)}

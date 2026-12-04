@@ -2,6 +2,7 @@ import React, { useState, useEffect } from "react";
 import NavBar from "../components/layout/NavBar.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
 import Badge from "../components/ui/Badge.jsx";
+import GameIcon from "../components/ui/GameIcon.jsx";
 import { useCrashSocket } from "../hooks/useCrashSocket.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
@@ -91,7 +92,10 @@ export default function CrashGamePage() {
         {/* Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h1 className="font-display text-2xl font-bold text-chalk">🚀 Crash</h1>
+            <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-chalk">
+              <GameIcon game="crash" size={24} />
+              Crash
+            </h1>
             <p className="mt-0.5 font-mono text-xs text-fog">
               Cash out before the rocket crashes
             </p>
@@ -134,11 +138,11 @@ export default function CrashGamePage() {
             <div className="mt-2 font-mono text-sm uppercase tracking-widest text-fog">
               {phase === "connecting" && "Connecting to game server…"}
               {isBetting && (hasBet ? "Bet placed! Waiting for launch…" : "Place your bets…")}
-              {isRunning && (myCashout ? `Cashed out at ${myCashout.multiplier.toFixed(2)}×!` : "🚀 Rocket is flying!")}
+              {isRunning && (myCashout ? `Cashed out at ${myCashout.multiplier.toFixed(2)}×!` : "Rocket is flying!")}
               {phase === "crashed" &&
                 (crashResult
-                  ? `💥 Crashed at ${crashResult.crashPoint.toFixed(2)}×!`
-                  : "💥 Crashed!")}
+                  ? `Crashed at ${crashResult.crashPoint.toFixed(2)}×!`
+                  : "Crashed!")}
             </div>
           </div>
         </div>

@@ -1,15 +1,24 @@
 import React from "react";
 import NavBar from "../components/layout/NavBar.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
-import { ChevronRight, LogOut } from "lucide-react";
+import {
+  ChevronRight,
+  LogOut,
+  Lock,
+  Bell,
+  Gamepad2,
+  Trophy,
+  HelpCircle,
+  Crown,
+} from "lucide-react";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const MENU_ITEMS = [
-  { icon: "🔒", label: "Security & Password" },
-  { icon: "🔔", label: "Notifications" },
-  { icon: "🎮", label: "Game History" },
-  { icon: "🏆", label: "Achievements" },
-  { icon: "🆘", label: "Help & Support" },
+  { icon: Lock,       label: "Security & Password" },
+  { icon: Bell,       label: "Notifications" },
+  { icon: Gamepad2,   label: "Game History" },
+  { icon: Trophy,     label: "Achievements" },
+  { icon: HelpCircle, label: "Help & Support" },
 ];
 
 export default function ProfilePage() {
@@ -31,8 +40,18 @@ export default function ProfilePage() {
             <p className="font-display text-xl font-bold text-chalk">{user?.username}</p>
             <p className="font-mono text-xs text-fog">{user?.email}</p>
           </div>
-          <div className="mt-1 rounded-full border border-gold/20 bg-gold/8 px-3 py-0.5 font-mono text-xs text-gold">
-            {user?.role === "admin" ? "👑 Admin" : "🎮 Player"}
+          <div className="mt-1 inline-flex items-center gap-1.5 rounded-full border border-gold/20 bg-gold/8 px-3 py-0.5 font-mono text-xs text-gold">
+            {user?.role === "admin" ? (
+              <>
+                <Crown size={16} strokeWidth={1.75} aria-hidden="true" />
+                Admin
+              </>
+            ) : (
+              <>
+                <Gamepad2 size={16} strokeWidth={1.75} aria-hidden="true" />
+                Player
+              </>
+            )}
           </div>
         </div>
 
@@ -52,21 +71,24 @@ export default function ProfilePage() {
 
         {/* Menu */}
         <div className="flex flex-col gap-1 rounded-2xl border border-rim bg-elevated overflow-hidden">
-          {MENU_ITEMS.map((item) => (
-            <button
-              key={item.label}
-              className="flex items-center justify-between px-5 py-4 text-left text-silver transition-colors hover:bg-raised hover:text-chalk"
-            >
-              <div className="flex items-center gap-3">
-                <span>{item.icon}</span>
-                <span className="font-display text-sm">{item.label}</span>
-              </div>
-              <div className="flex items-center gap-1.5">
-                <span className="font-mono text-[9px] uppercase tracking-wider text-fog/60">soon</span>
-                <ChevronRight size={13} className="text-fog" />
-              </div>
-            </button>
-          ))}
+          {MENU_ITEMS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <button
+                key={item.label}
+                className="flex items-center justify-between px-5 py-4 text-left text-silver transition-colors hover:bg-raised hover:text-chalk"
+              >
+                <div className="flex items-center gap-3">
+                  <Icon size={16} strokeWidth={1.75} className="text-fog" aria-hidden="true" />
+                  <span className="font-display text-sm">{item.label}</span>
+                </div>
+                <div className="flex items-center gap-1.5">
+                  <span className="font-mono text-[9px] uppercase tracking-wider text-fog/60">soon</span>
+                  <ChevronRight size={13} className="text-fog" />
+                </div>
+              </button>
+            );
+          })}
           <div className="border-t border-rim" />
           <button
             onClick={logout}

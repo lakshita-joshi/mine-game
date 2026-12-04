@@ -1,5 +1,5 @@
 import React from "react";
-import { Crown } from "lucide-react";
+import { Crown, Gamepad2, Lock, Zap } from "lucide-react";
 import { Link } from "react-router-dom";
 
 export default function AuthCard({ title, subtitle, children }) {
@@ -38,21 +38,24 @@ export default function AuthCard({ title, subtitle, children }) {
 
           <div className="mt-10 flex flex-col gap-3 text-left">
             {[
-              { icon: "🎰", title: "Premium Games",   desc: "Crash, Mines, Dragon Tiger & more" },
-              { icon: "🔒", title: "Provably Fair",   desc: "Every result is cryptographically verified" },
-              { icon: "⚡", title: "Instant Payouts", desc: "Withdraw your winnings immediately" },
-            ].map((f) => (
-              <div
-                key={f.title}
-                className="flex items-start gap-3 rounded-xl border border-rim bg-elevated/50 px-4 py-3"
-              >
-                <span className="text-xl">{f.icon}</span>
-                <div>
-                  <p className="font-display text-sm font-semibold text-chalk">{f.title}</p>
-                  <p className="font-mono text-xs text-fog">{f.desc}</p>
+              { icon: Gamepad2, title: "Premium Games",   desc: "Crash, Mines, Dragon Tiger & more" },
+              { icon: Lock,     title: "Provably Fair",   desc: "Every result is cryptographically verified" },
+              { icon: Zap,      title: "Instant Payouts", desc: "Withdraw your winnings immediately" },
+            ].map((f) => {
+              const Icon = f.icon;
+              return (
+                <div
+                  key={f.title}
+                  className="flex items-start gap-3 rounded-xl border border-rim bg-elevated/50 px-4 py-3"
+                >
+                  <Icon size={20} strokeWidth={1.75} className="mt-0.5 shrink-0 text-gold" aria-hidden="true" />
+                  <div>
+                    <p className="font-display text-sm font-semibold text-chalk">{f.title}</p>
+                    <p className="font-mono text-xs text-fog">{f.desc}</p>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </div>
       </div>

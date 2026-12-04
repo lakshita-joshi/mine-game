@@ -62,7 +62,9 @@ export const adminApi = {
 };
 
 export const walletApi = {
+  promotions: () => request("/api/wallet/promotions"),
   claimDaily: () => request("/api/wallet/claim-daily", { method: "POST" }),
+  claimWelcome: () => request("/api/wallet/claim-welcome", { method: "POST" }),
   balance: () => request("/api/wallet/balance"),
 };
 

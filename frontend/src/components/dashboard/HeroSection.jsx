@@ -1,6 +1,8 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { Zap, ChevronRight } from "lucide-react";
+import { Zap, ChevronRight, Dices, Spade, Trophy } from "lucide-react";
+
+const HERO_BADGE_ICONS = [Dices, Spade, Trophy];
 
 export default function HeroSection({ username }) {
   return (
@@ -20,14 +22,14 @@ export default function HeroSection({ username }) {
         }}
       />
 
-      {/* Corner emoji badges */}
+      {/* Corner badges */}
       <div className="absolute right-4 top-4 hidden gap-1.5 sm:flex">
-        {["🎰", "🃏", "🎲"].map((e, i) => (
+        {HERO_BADGE_ICONS.map((Icon, i) => (
           <div
             key={i}
-            className="flex h-10 w-10 items-center justify-center rounded-xl border border-rim bg-elevated/60 text-lg backdrop-blur-sm"
+            className="flex h-10 w-10 items-center justify-center rounded-xl border border-rim bg-elevated/60 text-gold backdrop-blur-sm"
           >
-            {e}
+            <Icon size={20} strokeWidth={1.75} aria-hidden="true" />
           </div>
         ))}
       </div>

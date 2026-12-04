@@ -2,15 +2,16 @@ import React, { useState } from "react";
 import NavBar from "../components/layout/NavBar.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
 import Badge from "../components/ui/Badge.jsx";
+import GameIcon from "../components/ui/GameIcon.jsx";
 import PlayingCard from "../components/teenpatti/PlayingCard.jsx";
 import { dragonTigerApi } from "../api/minesApi.js";
 import { useAuth } from "../context/AuthContext.jsx";
 
 const BETS = ["dragon", "tiger", "tie"];
 const OUTCOMES = {
-  dragon: { label: "🐉 Dragon Wins!", color: "text-gold" },
-  tiger:  { label: "🐯 Tiger Wins!",  color: "text-info" },
-  tie:    { label: "🤝 Tie!",         color: "text-win"  },
+  dragon: { label: "Dragon Wins!", color: "text-gold" },
+  tiger:  { label: "Tiger Wins!",  color: "text-info" },
+  tie:    { label: "Tie!",         color: "text-win"  },
 };
 
 export default function DragonTigerPage() {
@@ -57,7 +58,10 @@ export default function DragonTigerPage() {
         {/* Header */}
         <div className="mb-5 flex items-center justify-between">
           <div>
-            <h1 className="font-display text-2xl font-bold text-chalk">🐉 Dragon Tiger</h1>
+            <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-chalk">
+              <GameIcon game="dragontiger" size={24} />
+              Dragon Tiger
+            </h1>
             <p className="mt-0.5 font-mono text-xs text-fog">One card each — higher card wins</p>
           </div>
           <Badge variant="live" pulse>Live</Badge>
@@ -113,7 +117,7 @@ export default function DragonTigerPage() {
             {BETS.map((side) => (
               <div key={side} className="flex flex-col gap-1.5">
                 <label className="font-mono text-xs capitalize tracking-wider text-fog">
-                  {side === "tie" ? "🤝 Tie (8×)" : side === "dragon" ? "🐉 Dragon" : "🐯 Tiger"}
+                  {side === "tie" ? "Tie (8×)" : side === "dragon" ? "Dragon" : "Tiger"}
                 </label>
                 <input
                   type="number"

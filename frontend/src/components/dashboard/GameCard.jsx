@@ -2,9 +2,10 @@ import React from "react";
 import { Link } from "react-router-dom";
 import { Heart, Play, Users } from "lucide-react";
 import Badge from "../ui/Badge.jsx";
+import GameIcon from "../ui/GameIcon.jsx";
 
 export default function GameCard({ game }) {
-  const { slug, name, description, emoji, category, badge, players, available } = game;
+  const { slug, name, description, category, badge, players, available } = game;
 
   const inner = (
     <div
@@ -20,10 +21,10 @@ export default function GameCard({ game }) {
       <div className="relative flex h-40 items-center justify-center overflow-hidden bg-gradient-to-br from-raised to-base">
         <div className="absolute inset-0 bg-gradient-to-br from-gold/10 via-transparent to-info/10 opacity-20" />
 
-        {/* Game emoji */}
-        <span className="select-none text-6xl transition-transform duration-300 group-hover:scale-110">
-          {emoji}
-        </span>
+        {/* Game icon */}
+        <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-gold/20 bg-gold/10 transition-transform duration-300 group-hover:scale-110">
+          <GameIcon game={slug} size={24} />
+        </div>
 
         {/* Badge */}
         {badge && (

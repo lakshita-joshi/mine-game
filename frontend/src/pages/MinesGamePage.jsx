@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect  } from "react";
-import { Bomb } from "lucide-react";
 import NavBar from "../components/layout/NavBar.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
+import GameIcon from "../components/ui/GameIcon.jsx";
 import ProvablyFairBadge from "../components/game/ProvablyFairBadge.jsx";
 import ControlsPanel from "../components/game/ControlsPanel.jsx";
 import GridPanel from "../components/game/GridPanel.jsx";
@@ -28,7 +28,7 @@ export default function MinesGamePage() {
         <div className="mb-5 flex items-center justify-between">
           <div>
           <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-chalk">
-            <Bomb size={24} className="text-gold" />
+            <GameIcon game="mines" size={24} />
             Mines
           </h1>
             <p className="mt-0.5 font-mono text-xs text-fog">

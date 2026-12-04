@@ -4,10 +4,16 @@ import { walletApi } from "../../api/minesApi.js";
 import { useAuth } from "../../context/AuthContext.jsx";
 
 export default function DailyBonusCard() {
-  const { setCoins } = useAuth();
-  const [status, setStatus]   = useState("idle"); // idle | claiming | claimed | error
-  const [result, setResult]   = useState(null);
-  const [error,  setError]    = useState("");
+  const { user, setCoins, refreshUser } = useAuth();
+  const [status, setStatus] = useState("idle"); // idle | claiming | claimed | error
+  const [result, setResult] = useState(null);
+  const [error, setError] = useState("");
+
+  const lastClaimMs = user?.lastDailyClaim ? new Date(user.lastDailyClaim).getTime() : 0;
+  const claimedInLast24h = Boolean(
+    lastClaimMs && Date.now() - lastClaimMs < 24 * 60 * 60 * 1000
+  );
+  const isClaimed = status === "claimed" || claimedInLast24h;
 
   async function handleClaim() {
     setStatus("claiming");
@@ -17,9 +23,11 @@ export default function DailyBonusCard() {
       setResult(res);
       setCoins(res.coins);
       setStatus("claimed");
+      refreshUser();
     } catch (err) {
       setError(err.message || "Could not claim bonus");
       setStatus("error");
+      refreshUser();
     }
   }
 
@@ -36,12 +44,16 @@ export default function DailyBonusCard() {
           </div>
           <div>
             <h3 className="font-display text-sm font-semibold text-chalk">Daily Bonus</h3>
-            {status === "claimed" ? (
+            {isClaimed ? (
               <div className="mt-0.5 flex items-center gap-2">
-                <p className="font-mono text-sm font-bold text-gold">+{result.bonus} coins</p>
+                <p className="font-mono text-sm font-bold text-gold">
+                  {result ? `+${result.bonus} coins` : "Claimed today"}
+                </p>
                 <div className="flex items-center gap-1 rounded-full border border-gold/20 bg-gold/10 px-2 py-0.5">
                   <Flame size={10} className="text-gold" />
-                  <span className="font-mono text-[10px] text-gold">{result.newStreak}d streak</span>
+                  <span className="font-mono text-[10px] text-gold">
+                    {result?.newStreak ?? user?.dailyStreak ?? 1}d streak
+                  </span>
                 </div>
               </div>
             ) : (
@@ -53,7 +65,7 @@ export default function DailyBonusCard() {
         </div>
 
         {/* Right: CTA */}
-        {status !== "claimed" && (
+        {!isClaimed && (
           <button
             onClick={handleClaim}
             disabled={status === "claiming"}

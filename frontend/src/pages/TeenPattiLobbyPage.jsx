@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Users, Plus, RefreshCw, ChevronRight } from "lucide-react";
 import NavBar from "../components/layout/NavBar.jsx";
 import BottomNav from "../components/layout/BottomNav.jsx";
+import GameIcon from "../components/ui/GameIcon.jsx";
 import { SkeletonCard } from "../components/ui/Skeleton.jsx";
 import { tableApi } from "../api/minesApi.js";
 
@@ -57,7 +58,10 @@ export default function TeenPattiLobbyPage() {
         {/* Header */}
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="font-display text-2xl font-bold text-chalk">🃏 Teen Patti</h1>
+            <h1 className="flex items-center gap-2 font-display text-2xl font-bold text-chalk">
+              <GameIcon game="teenpatti" size={24} />
+              Teen Patti
+            </h1>
             <p className="mt-0.5 font-mono text-xs text-fog">Join a live table or create your own</p>
           </div>
           <div className="flex items-center gap-2">

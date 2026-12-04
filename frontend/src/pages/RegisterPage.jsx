@@ -34,7 +34,7 @@ export default function RegisterPage() {
   }
 
   return (
-    <AuthCard title="Create account" subtitle="Join VaultPlay — 1,000 coins on us 🎁">
+    <AuthCard title="Create account" subtitle="Join VaultPlay — 1,000 coins on us">
       <form onSubmit={handleSubmit} className="flex flex-col gap-4">
 
         <Field label="Username">

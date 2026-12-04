@@ -76,12 +76,14 @@ export default function ShowdownPanel({
               }`}
             >
               <span
-                className={`font-mono text-[11px] font-semibold ${
+                className={`inline-flex items-center gap-1 font-mono text-[11px] font-semibold ${
                   isWinnerHand ? "text-gold" : "text-silver"
                 }`}
               >
                 {findUsername(h.userId, h.username)}
-                {isWinnerHand ? " ★" : ""}
+                {isWinnerHand && (
+                  <Trophy size={16} strokeWidth={1.75} className="text-gold" aria-hidden="true" />
+                )}
               </span>
 
               <div className="flex flex-wrap items-center justify-center gap-1">

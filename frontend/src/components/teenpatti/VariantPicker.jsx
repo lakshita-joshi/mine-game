@@ -214,7 +214,7 @@ export default function VariantPicker({
         </div>
 
         {isVariantChooser && (
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             {variantsList.map((v, idx) => {
               const Icon = VARIANT_ICONS[v.id] || Sparkles;
               const isChosen = selectedId === v.id;
